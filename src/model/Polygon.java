@@ -1,6 +1,7 @@
 package model;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Polygon {
@@ -23,5 +24,11 @@ public class Polygon {
     }
     public void pointsClear(){
         points.clear();
+
     }
+    public void reverse() {
+        Collections.reverse(points);
+    }
+
+
 }

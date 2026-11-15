@@ -1,6 +1,7 @@
 package controller;
 
 import clip.CohenSutherland;
+import clip.SutherlandHodgman;
 import fill.ScanLineFill;
 import fill.SeedFill;
 import model.Line;
@@ -34,6 +35,8 @@ public class Controller2D {
     // Clipping
     private CohenSutherland cohenSutherland;
     private Polygon clipWindow;
+    private SutherlandHodgman sutherlandHodgman;
+    private Polygon clipPolygon;
 
     private final Polygon polygon;
     private final List<Line> lines = new ArrayList<>();
@@ -63,6 +66,13 @@ public class Controller2D {
         clipWindow.addPoint(new Point2D(600, 150));
         clipWindow.addPoint(new Point2D(600, 450));
         clipWindow.addPoint(new Point2D(200, 450));
+        sutherlandHodgman = new SutherlandHodgman();
+        clipPolygon = new Polygon();
+        clipPolygon.addPoint(new Point2D(400, 80));
+        clipPolygon.addPoint(new Point2D(620, 240));
+        clipPolygon.addPoint(new Point2D(540, 500));
+        clipPolygon.addPoint(new Point2D(260, 500));
+        clipPolygon.addPoint(new Point2D(180, 240));
 
         initListeners();
 
@@ -162,6 +172,11 @@ public class Controller2D {
                     System.out.println("Seed fill omezení hranicí: " + seedFiller.isHranice());
                     drawScene();
                 }
+                if (e.getKeyCode() == KeyEvent.VK_O) {
+                    clipPolygon.reverse();
+                    System.out.println("Orientace ořezávacího polygonu obrácena");
+                    drawScene();
+                }
 
             }
         });
@@ -179,9 +194,18 @@ public class Controller2D {
             drawClippedLine(lineStart, lineEnd);
 
         // polygon jinou barvou než hranice (bílá), aby byl vidět rozdíl mezi omezením barvou hranice a pozadí
-        lineRasterizer.setColor(0xff8800);
-        scanLineFiller.fill();
+        lineRasterizer.setColor(0x00ffff);
+        polygonRasterizer.rasterize(clipPolygon);
+
+        // původní polygon šedě, aby bylo vidět, co se ořízlo
+        lineRasterizer.setColor(0x808080);
         polygonRasterizer.rasterize(polygon);
+
+        // ořezaný polygon: vyplní ho scan-line a obtáhne oranžově
+        lineRasterizer.setColor(0xff8800);
+        Polygon clipped = sutherlandHodgman.clip(polygon, clipPolygon);
+        scanLineFiller.setPolygon(clipped);
+        scanLineFiller.fill();
         if (polygonPreview != null && polygon.getSize() > 0) {
             Point2D first = polygon.getPoint(0);
             Point2D last = polygon.getPoint(polygon.getSize() - 1);
@@ -194,20 +218,37 @@ public class Controller2D {
 
         panel.repaint();
     }
+
     private Point2D alignLineEnd(Point2D start, int mouseX, int mouseY) {
         int dx = mouseX - start.getX();
         int dy = mouseY - start.getY();
+        int d = (Math.abs(dx) + Math.abs(dy)) / 2;
+        int signX = 1;
+        int signY = 1;
+
+        if (dx < 0) {
+            signX = -1;
+        }
+        if (dy < 0) {
+            signY = -1;
+        }
 
         Point2D horizontal = new Point2D(mouseX, start.getY());
         Point2D vertical = new Point2D(start.getX(), mouseY);
+        Point2D diagonal = new Point2D(start.getX() + signX * d, start.getY() + signY * d);
 
-        if (Math.abs(dy) < Math.abs(dx))
-        {
+        int distH = dy * dy;
+        int distV = dx * dx;
+        int distD = (d - Math.abs(dx)) * (d - Math.abs(dx)) + (d - Math.abs(dy)) * (d - Math.abs(dy));
+
+        if (distD < distH && distD < distV) {
+            return diagonal;
+        }
+        if (distH < distV) {
             return horizontal;
-        }else {
+        } else {
             return vertical;
         }
-
     }
 
     private void drawClippedLine(Point2D start, Point2D end) {

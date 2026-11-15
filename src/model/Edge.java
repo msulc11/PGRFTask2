@@ -58,9 +58,7 @@ public class Edge {
         // 3. Spočítáme vektor k bodu P
         double vx = point.getX() - x1;
         double vy = point.getY() - y1;
-        double vL = Math.sqrt(vx * vx + vy * vy);
-        vx = vx / vL;
-        vy = vy / vL;
+
 
         // 4. Skalární součin
         return nx * vx + ny * vy;
