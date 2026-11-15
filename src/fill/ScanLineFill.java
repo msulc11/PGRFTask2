@@ -7,7 +7,6 @@ import raster.Raster;
 import rasterize.PolygonRasterizer;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 public class ScanLineFill implements Filler {
@@ -57,7 +56,7 @@ public class ScanLineFill implements Filler {
                 int x = edge.getIntersection(y);
                 intersections.add(x);
             }
-            Collections.sort(intersections);
+            sort(intersections);
             for (int i = 0; i + 1 < intersections.size(); i += 2) {
                 int xStart = intersections.get(i);
                 int xEnd = intersections.get(i + 1);
@@ -68,6 +67,17 @@ public class ScanLineFill implements Filler {
         }
 
         polygonRasterizer.rasterize(polygon);
+    }
+    private void sort(List<Integer> list){
+        for (int i = 0; i < list.size() -1; i++){
+            for (int j = 0; j<list.size() -1; j++){
+                if (list.get(j) > list.get(j+1)){
+                    int temp = list.get(j);
+                    list.set(j, list.get(j+1));
+                    list.set(j + 1, temp);
+                }
+            }
+        }
     }
 
     @Override

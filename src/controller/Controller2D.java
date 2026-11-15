@@ -10,6 +10,7 @@ import rasterize.LineRasterizer;
 import rasterize.LineRasterizerTrivial;
 import rasterize.PolygonRasterizer;
 import view.Panel;
+
 import javax.swing.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -152,14 +153,15 @@ public class Controller2D {
                     lineEnd = null;
                     polygonPreview = null;
                     polygon.pointsClear();
+                    polygonMode = false;
                     seedFiller.seedClear();
                     seedFiller.setHranice(false);
                     drawScene();
                 }
                 if (e.getKeyCode() == KeyEvent.VK_B) {
-                seedFiller.setHranice((!seedFiller.isHranice()));
-                System.out.println("Seed fill omezení hranicí: " + seedFiller.isHranice());
-                drawScene();
+                    seedFiller.setHranice((!seedFiller.isHranice()));
+                    System.out.println("Seed fill omezení hranicí: " + seedFiller.isHranice());
+                    drawScene();
                 }
 
             }
