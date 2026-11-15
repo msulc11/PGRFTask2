@@ -122,8 +122,6 @@ public class Controller2D {
             public void mouseDragged(MouseEvent e) {
                 if (!SwingUtilities.isLeftMouseButton(e))
                     return;
-
-
                 if (polygonMode) {
                     if (polygonPreview == null)
                         return;
@@ -131,12 +129,13 @@ public class Controller2D {
                     drawScene();
                     return;
                 }
-
-
                 if (lineStart == null)
                     return;
-
-                lineEnd = new Point2D(e.getX(), e.getY());
+                if (e.isShiftDown()) {
+                    lineEnd = alignLineEnd(lineStart, e.getX(), e.getY());
+                } else {
+                    lineEnd = new Point2D(e.getX(), e.getY());
+                }
                 drawScene();
             }
         });
@@ -194,6 +193,21 @@ public class Controller2D {
         seedFiller.fill();
 
         panel.repaint();
+    }
+    private Point2D alignLineEnd(Point2D start, int mouseX, int mouseY) {
+        int dx = mouseX - start.getX();
+        int dy = mouseY - start.getY();
+
+        Point2D horizontal = new Point2D(mouseX, start.getY());
+        Point2D vertical = new Point2D(start.getX(), mouseY);
+
+        if (Math.abs(dy) < Math.abs(dx))
+        {
+            return horizontal;
+        }else {
+            return vertical;
+        }
+
     }
 
     private void drawClippedLine(Point2D start, Point2D end) {
