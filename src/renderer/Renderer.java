@@ -6,6 +6,8 @@ import transforms.Mat4;
 import transforms.Point3D;
 import transforms.Vec3D;
 
+import java.util.Optional;
+
 public class Renderer {
     private int width, height;
     private LineRasterizer lineRasterizer;
@@ -47,20 +49,29 @@ public class Renderer {
             // TODO: ořezání
 
             // TODO: dehomogenizace
+            Optional<Vec3D> dehomogA = pA.dehomog();
+            if (dehomogA.isEmpty()) {
+                continue;
+            }
+            Vec3D vA = dehomogA.get();
+            Optional<Vec3D> dehomogB = pB.dehomog();
+            if (dehomogB.isEmpty()) {
+                continue;
+            }
+            Vec3D vB = dehomogB.get();
             // pozor na dělení nulou
             // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
 
             // TODO: transformace do okna obrazovky
+            double xA = (vA.getX() + 1) / 2 * (width - 1);
+            double yA = (-vA.getY() + 1) / 2 * (height - 1);
+            double xB = (vB.getX() + 1) / 2 * (width - 1);
+            double yB = (-vB.getY() + 1) / 2 * (height - 1);
 
             // TODO: rasterizace
-            /*
-            lineRasterizer.rasterize(
-                    (int) Math.round(vA.getX()),
-                    (int) Math.round(vA.getY()),
-                    (int) Math.round(vB.getX()),
-                    (int) Math.round(vB.getY())
-            );
-             */
+
+            lineRasterizer.rasterize((int) Math.round(xA),(int) Math.round(yA) ,(int) Math.round(xB),(int) Math.round(yB));
+
         }
     }
 

@@ -21,6 +21,7 @@ public class Controller3D {
     private Renderer renderer;
     // Solids
     private Solid arrow;
+    private Solid pyramid;
 
     private Camera camera;
     private Mat4 proj;
@@ -56,7 +57,7 @@ public class Controller3D {
 
         // Solids
         arrow = new Arrow();
-
+        pyramid = new Pyramid();
         initListeners();
 
         drawScene();
@@ -74,7 +75,7 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(arrow);
+        renderer.render(pyramid);
 
         panel.repaint();
     }
