@@ -10,6 +10,8 @@ import transforms.Mat4PerspRH;
 import transforms.Vec3D;
 import view.Panel;
 
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
@@ -25,6 +27,8 @@ public class Controller3D {
 
     private Camera camera;
     private Mat4 proj;
+
+    private int oldX, oldY;
 
     public Controller3D(Panel panel) {
         this.panel = panel;
@@ -67,7 +71,57 @@ public class Controller3D {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
+                oldY = e.getY();
+                oldX = e.getX();
+            }
 
+        });
+
+        panel.addMouseMotionListener(new MouseAdapter() {
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                int dx = oldX - e.getX();
+                int dy = oldY - e.getY();
+
+                camera = camera.addAzimuth(dx * 0.005);
+                camera = camera.addZenith(dy * 0.005 );
+                oldX = e.getX();
+                oldY = e.getY();
+
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
+            }
+        });
+
+        panel.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                if (e.getKeyCode() == KeyEvent.VK_W){
+                   camera =  camera.forward(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_S){
+                    camera =  camera.backward(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_D){
+                    camera =  camera.right(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_A){
+                    camera =  camera.left(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_SHIFT){
+                    camera =  camera.up(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_CONTROL){
+                    camera =  camera.down(0.1) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_Q){
+                    camera =  camera.addAzimuth(0.05) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_E){
+                    camera =  camera.addAzimuth(-0.05) ;
+                }
+                renderer.setView(camera.getViewMatrix());
+                drawScene();
             }
         });
     }
