@@ -65,6 +65,7 @@ public class SutherlandHodgman {
         return new Point2D(x, y);
 
     }
+
     private double area(Polygon p) {
         double sum = 0;
         for (int i = 0; i < p.getSize(); i++) {
