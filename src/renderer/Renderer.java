@@ -24,7 +24,7 @@ public class Renderer {
 
 
     public void render(Solid solid) {
-
+        lineRasterizer.setColor(solid.getColor());
         for(int i = 0; i < solid.getIb().size() - 1; i += 2) {
             int indexA = solid.getIb().get(i);
             int indexB = solid.getIb().get(i + 1);

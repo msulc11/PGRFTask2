@@ -21,6 +21,9 @@ public class Controller3D {
     // Solids
     private Solid arrow;
     private Solid pyramid;
+    private Solid axisX = new Axis((new Point3D(1, 0, 0)), 0xff0000);
+    private Solid axisY = new Axis((new Point3D(0, 1, 0)), 0x00ff00);
+    private Solid axisZ = new Axis((new Point3D(0, 0, 1)), 0x0000ff);
 
     private Camera camera;
     private Mat4 persp;
@@ -140,6 +143,9 @@ public class Controller3D {
         panel.getRaster().clear();
 
         renderer.render(pyramid);
+        renderer.render(axisY);
+        renderer.render(axisX);
+        renderer.render(axisZ);
 
         panel.repaint();
     }
