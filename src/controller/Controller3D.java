@@ -4,10 +4,7 @@ import rasterize.LineRasterizer;
 import rasterize.LineRasterizerGraphics;
 import renderer.Renderer;
 import solid.*;
-import transforms.Camera;
-import transforms.Mat4;
-import transforms.Mat4PerspRH;
-import transforms.Vec3D;
+import transforms.*;
 import view.Panel;
 
 import java.awt.event.KeyAdapter;
@@ -26,7 +23,9 @@ public class Controller3D {
     private Solid pyramid;
 
     private Camera camera;
-    private Mat4 proj;
+    private Mat4 persp;
+    private Mat4 ortho;
+    private boolean isPersp = true;
 
     private int oldX, oldY;
 
@@ -40,13 +39,16 @@ public class Controller3D {
                 .withZenith(Math.toRadians(-23))
                 .withFirstPerson(true);
 
-        // vytvořím projekční matici
-        proj = new Mat4PerspRH(
+        // vytvořím perspekční matici
+        persp = new Mat4PerspRH(
                 Math.toRadians(90),
                 panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
                 0.1,
                 100
                 );
+
+        // vytvořím pravoúhlou matici: šířka a výška záběru ve scéně (poměr 4:3 jako okno), zn, zf
+        ortho = new Mat4OrthoRH(4, 3, 0.1, 100);
 
         // Rasterizers
         lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
@@ -56,7 +58,7 @@ public class Controller3D {
                 panel.getRaster().getHeight(),
                 lineRasterizer,
                 camera.getViewMatrix(),
-                proj
+                persp
         );
 
         // Solids
@@ -119,6 +121,14 @@ public class Controller3D {
                 }
                 if (e.getKeyCode() == KeyEvent.VK_E){
                     camera =  camera.addAzimuth(-0.05) ;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_P){
+                    isPersp = !isPersp;
+                    if (isPersp) {
+                        renderer.setProj(persp);
+                    } else {
+                        renderer.setProj(ortho);
+                    }
                 }
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
