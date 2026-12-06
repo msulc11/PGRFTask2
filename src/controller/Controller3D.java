@@ -21,6 +21,7 @@ public class Controller3D {
     // Solids
     private Solid arrow;
     private Solid pyramid;
+    private Solid cylinder;
     private Solid axisX = new Axis((new Point3D(1, 0, 0)), 0xff0000);
     private Solid axisY = new Axis((new Point3D(0, 1, 0)), 0x00ff00);
     private Solid axisZ = new Axis((new Point3D(0, 0, 1)), 0x0000ff);
@@ -67,6 +68,7 @@ public class Controller3D {
         // Solids
         arrow = new Arrow();
         pyramid = new Pyramid();
+        cylinder = new Cylinder();
         initListeners();
 
         drawScene();
@@ -146,6 +148,7 @@ public class Controller3D {
         renderer.render(axisY);
         renderer.render(axisX);
         renderer.render(axisZ);
+        renderer.render(cylinder);
 
         panel.repaint();
     }
