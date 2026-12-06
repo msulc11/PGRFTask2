@@ -2,6 +2,7 @@ package solid;
 
 import transforms.Mat4;
 import transforms.Mat4Identity;
+import transforms.Mat4Transl;
 import transforms.Point3D;
 
 import java.util.ArrayList;
@@ -25,7 +26,15 @@ public abstract class Solid {
     public Mat4 getModel() {
         return model;
     }
+    public Mat4 setModel(Mat4 model) {
+        this.model = model;
+        return model;
+    }
     public int getColor(){
+        return color;
+    }
+    public int setColor(int color){
+        this.color = color;
         return color;
     }
 }

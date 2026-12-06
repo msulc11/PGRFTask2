@@ -11,6 +11,8 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
@@ -25,7 +27,7 @@ public class Controller3D {
     private Solid axisX = new Axis((new Point3D(1, 0, 0)), 0xff0000);
     private Solid axisY = new Axis((new Point3D(0, 1, 0)), 0x00ff00);
     private Solid axisZ = new Axis((new Point3D(0, 0, 1)), 0x0000ff);
-
+    //camera + projekce
     private Camera camera;
     private Mat4 persp;
     private Mat4 ortho;
@@ -33,6 +35,12 @@ public class Controller3D {
 
     private int oldX, oldY;
 
+    private List<Solid> solids = new ArrayList<>();
+    private int active = 0;
+
+    //režim + osa dl;e které budeme rotovat nebo posouvat
+    private String mode = "transform";
+    private char axis = 'x';
     public Controller3D(Panel panel) {
         this.panel = panel;
 
@@ -66,9 +74,11 @@ public class Controller3D {
         );
 
         // Solids
-        arrow = new Arrow();
         pyramid = new Pyramid();
         cylinder = new Cylinder();
+        cylinder.setModel(new Mat4Transl(1.5, 0, 0));
+        solids.add(pyramid);
+        solids.add(cylinder);
         initListeners();
 
         drawScene();
@@ -135,20 +145,95 @@ public class Controller3D {
                         renderer.setProj(ortho);
                     }
                 }
+                //přechod mezi aktivnimi objekty
+                if (e.getKeyCode() == KeyEvent.VK_G)
+                {
+                    active++;
+                    if (active == solids.size()){
+                        active = 0;
+                    }
+                }
+                if (e.getKeyCode() == KeyEvent.VK_H)
+                {
+                   active = 0;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_J)
+                {
+                  active = 1;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_K)
+                {
+                  active = 2;
+                }
+                if (e.getKeyCode() == KeyEvent.VK_R) {
+                    mode = "rotate";
+                }
+                if (e.getKeyCode() == KeyEvent.VK_T) {
+                    mode = "transform";
+                }
+                if (e.getKeyCode() == KeyEvent.VK_X) {
+                    axis = 'x';
+                }
+                if (e.getKeyCode() == KeyEvent.VK_Y) {
+                    axis = 'y';
+                }
+                if (e.getKeyCode() == KeyEvent.VK_Z) {
+                    axis = 'z';
+                }
+                if (e.getKeyCode() == KeyEvent.VK_N) {
+                    transformActive(-0.1);
+                }
+                if (e.getKeyCode() == KeyEvent.VK_M) {
+                    transformActive(0.1);
+                }
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
             }
         });
     }
+    private void transformActive(double step) {
+        Solid solid = solids.get(active);
+
+        if (mode.equals("transform")) {
+            Mat4 t;
+            if (axis == 'x') {
+                t = new Mat4Transl(step, 0, 0);
+            } else if (axis == 'y') {
+                t = new Mat4Transl(0, step, 0);
+            } else {
+                t = new Mat4Transl(0, 0, step);
+            }
+            solid.setModel(solid.getModel().mul(t));
+        }
+
+        if (mode.equals( "rotate")) {
+            Mat4 t;
+            if (axis == 'x') {
+                t = new Mat4RotX(step);
+            } else if (axis == 'y') {
+                t = new Mat4RotY(step);
+            } else {
+                t = new Mat4RotZ(step);
+            }
+            solid.setModel(t.mul(solid.getModel()));
+        }
+    }
 
     private void drawScene() {
         panel.getRaster().clear();
-
-        renderer.render(pyramid);
         renderer.render(axisY);
         renderer.render(axisX);
         renderer.render(axisZ);
-        renderer.render(cylinder);
+
+        for (int i = 0; i < solids.size(); i++) {
+            Solid solid = solids.get(i);
+            if (i == active) {
+                solid.setColor(0xffff00);
+            } else {
+                solid.setColor(0xffffff);
+            }
+            renderer.render(solid);
+        }
 
         panel.repaint();
     }
