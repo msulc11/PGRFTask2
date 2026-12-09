@@ -113,78 +113,45 @@ public class Controller3D {
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
-                if (e.getKeyCode() == KeyEvent.VK_W){
-                   camera =  camera.forward(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_S){
-                    camera =  camera.backward(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_D){
-                    camera =  camera.right(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_A){
-                    camera =  camera.left(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_SHIFT){
-                    camera =  camera.up(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_CONTROL){
-                    camera =  camera.down(0.1) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_Q){
-                    camera =  camera.addAzimuth(0.05) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_E){
-                    camera =  camera.addAzimuth(-0.05) ;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_P){
-                    isPersp = !isPersp;
-                    if (isPersp) {
-                        renderer.setProj(persp);
-                    } else {
-                        renderer.setProj(ortho);
+                switch (e.getKeyCode()) {
+
+                    case KeyEvent.VK_W       -> camera = camera.forward(0.1);
+                    case KeyEvent.VK_S       -> camera = camera.backward(0.1);
+                    case KeyEvent.VK_A       -> camera = camera.left(0.1);
+                    case KeyEvent.VK_D       -> camera = camera.right(0.1);
+                    case KeyEvent.VK_SHIFT   -> camera = camera.up(0.1);
+                    case KeyEvent.VK_CONTROL -> camera = camera.down(0.1);
+                    case KeyEvent.VK_Q       -> camera = camera.addAzimuth(0.05);
+                    case KeyEvent.VK_E       -> camera = camera.addAzimuth(-0.05);
+
+                    case KeyEvent.VK_P -> {
+                        isPersp = !isPersp;
+                        if (isPersp) {
+                            renderer.setProj(persp);
+                        } else {
+                            renderer.setProj(ortho);
+                        }
                     }
-                }
-                //přechod mezi aktivnimi objekty
-                if (e.getKeyCode() == KeyEvent.VK_G)
-                {
-                    active++;
-                    if (active == solids.size()){
-                        active = 0;
+
+
+                    case KeyEvent.VK_G ->{
+                        active++;
+                        if (active == solids.size()) {
+                            active = 0;
+                        }
                     }
-                }
-                if (e.getKeyCode() == KeyEvent.VK_H)
-                {
-                   active = 0;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_J)
-                {
-                  active = 1;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_K)
-                {
-                  active = 2;
-                }
-                if (e.getKeyCode() == KeyEvent.VK_R) {
-                    mode = "rotate";
-                }
-                if (e.getKeyCode() == KeyEvent.VK_T) {
-                    mode = "transform";
-                }
-                if (e.getKeyCode() == KeyEvent.VK_X) {
-                    axis = 'x';
-                }
-                if (e.getKeyCode() == KeyEvent.VK_Y) {
-                    axis = 'y';
-                }
-                if (e.getKeyCode() == KeyEvent.VK_Z) {
-                    axis = 'z';
-                }
-                if (e.getKeyCode() == KeyEvent.VK_N) {
-                    transformActive(-0.1);
-                }
-                if (e.getKeyCode() == KeyEvent.VK_M) {
-                    transformActive(0.1);
+                    case KeyEvent.VK_H -> active = 0;
+                    case KeyEvent.VK_J -> active = 1;
+                    case KeyEvent.VK_K -> active = 2;
+
+                    case KeyEvent.VK_R -> mode = "rotate";
+                    case KeyEvent.VK_T -> mode = "transform";
+                    case KeyEvent.VK_X -> axis = 'x';
+                    case KeyEvent.VK_Y -> axis = 'y';
+                    case KeyEvent.VK_Z -> axis = 'z';
+
+                    case KeyEvent.VK_N -> transformActive(-0.1);
+                    case KeyEvent.VK_M -> transformActive(0.1);
                 }
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
