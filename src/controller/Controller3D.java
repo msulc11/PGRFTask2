@@ -146,19 +146,20 @@ public class Controller3D {
 
                     case KeyEvent.VK_R -> mode = "rotate";
                     case KeyEvent.VK_T -> mode = "transform";
+                    case KeyEvent.VK_U -> mode = "scale";
                     case KeyEvent.VK_X -> axis = 'x';
                     case KeyEvent.VK_Y -> axis = 'y';
                     case KeyEvent.VK_Z -> axis = 'z';
 
-                    case KeyEvent.VK_N -> transformActive(-0.1);
-                    case KeyEvent.VK_M -> transformActive(0.1);
+                    case KeyEvent.VK_N -> transformActive(-0.1, 0.9);
+                    case KeyEvent.VK_M -> transformActive(0.1, 1.1);
                 }
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
             }
         });
     }
-    private void transformActive(double step) {
+    private void transformActive(double step, double scale) {
         Solid solid = solids.get(active);
 
         if (mode.equals("transform")) {
@@ -182,6 +183,11 @@ public class Controller3D {
             } else {
                 t = new Mat4RotZ(step);
             }
+            solid.setModel(t.mul(solid.getModel()));
+        }
+        if (mode.equals( "scale")) {
+            Mat4 t;
+            t = new Mat4Scale(scale);
             solid.setModel(t.mul(solid.getModel()));
         }
     }
