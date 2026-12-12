@@ -16,14 +16,18 @@ import java.util.List;
 
 public class Controller3D {
     private final Panel panel;
+
     // Rasterizers
     private LineRasterizer lineRasterizer;
+
     // Renderers
     private Renderer renderer;
+
     // Solids
     private Solid arrow;
     private Solid pyramid;
     private Solid cylinder;
+    private Solid ball;
     private Solid axisX = new Axis((new Point3D(1, 0, 0)), 0xff0000);
     private Solid axisY = new Axis((new Point3D(0, 1, 0)), 0x00ff00);
     private Solid axisZ = new Axis((new Point3D(0, 0, 1)), 0x0000ff);
@@ -38,7 +42,7 @@ public class Controller3D {
     private List<Solid> solids = new ArrayList<>();
     private int active = 0;
 
-    //režim + osa dl;e které budeme rotovat nebo posouvat
+    //režim + osa dle které budeme rotovat nebo posouvat
     private String mode = "transform";
     private char axis = 'x';
     public Controller3D(Panel panel) {
@@ -76,11 +80,13 @@ public class Controller3D {
         // Solids
         pyramid = new Pyramid();
         cylinder = new Cylinder();
+        ball = new Ball();
+        ball.setModel(new Mat4Transl(-1.5, 0,0.5));
         cylinder.setModel(new Mat4Transl(1.5, 0, 0));
         solids.add(pyramid);
         solids.add(cylinder);
+        solids.add(ball);
         initListeners();
-
         drawScene();
     }
 

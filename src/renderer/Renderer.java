@@ -22,7 +22,6 @@ public class Renderer {
         this.proj = proj;
     }
 
-
     public void render(Solid solid) {
         lineRasterizer.setColor(solid.getColor());
         for(int i = 0; i < solid.getIb().size() - 1; i += 2) {
@@ -46,9 +45,15 @@ public class Renderer {
             pA = pA.mul(solid.getModel()).mul(view).mul(proj);
             pB = pB.mul(solid.getModel()).mul(view).mul(proj);
 
-            // TODO: ořezání
+            // Ořezání
+            if (pA.getX() > pA.getW() && pB.getX() > pB.getW()) continue;
+            if (pA.getX() < -pA.getW() && pB.getX() < -pB.getW()) continue;
+            if (pA.getY() > pA.getW() && pB.getY() > pB.getW()) continue;
+            if (pA.getY() < -pA.getW() && pB.getY() < -pB.getW()) continue;
+            if (pA.getZ() < 0 && pB.getZ() < 0) continue;
+            if (pA.getZ() > pA.getW() && pB.getZ() > pB.getW()) continue;
 
-            // TODO: dehomogenizace
+            // Dehomogenizace
             Optional<Vec3D> dehomogA = pA.dehomog();
             if (dehomogA.isEmpty()) {
                 continue;
@@ -59,19 +64,15 @@ public class Renderer {
                 continue;
             }
             Vec3D vB = dehomogB.get();
-            // pozor na dělení nulou
-            // Po dehomogenizaci je vhodné zavolat point.ingoreW() a dále pracovat s instancí třídy Vec3D
 
-            // TODO: transformace do okna obrazovky
+            // Transformace do okna obrazovky
             double xA = (vA.getX() + 1) / 2 * (width - 1);
             double yA = (-vA.getY() + 1) / 2 * (height - 1);
             double xB = (vB.getX() + 1) / 2 * (width - 1);
             double yB = (-vB.getY() + 1) / 2 * (height - 1);
 
-            // TODO: rasterizace
-
+            // Rasterizace
             lineRasterizer.rasterize((int) Math.round(xA),(int) Math.round(yA) ,(int) Math.round(xB),(int) Math.round(yB));
-
         }
     }
 
