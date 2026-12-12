@@ -30,6 +30,9 @@ public class Controller3D {
     private Solid pyramid;
     private Solid cylinder;
     private Solid ball;
+    private Solid curve;
+    private int turns = 3;
+    private int n = 100;
     private Solid axisX = new Axis((new Point3D(1, 0, 0)), 0xff0000);
     private Solid axisY = new Axis((new Point3D(0, 1, 0)), 0x00ff00);
     private Solid axisZ = new Axis((new Point3D(0, 0, 1)), 0x0000ff);
@@ -90,6 +93,9 @@ public class Controller3D {
         solids.add(pyramid);
         solids.add(cylinder);
         solids.add(ball);
+        curve = new Curve(turns, n);
+        curve.setModel(new Mat4Transl(0.8, 1.5, 0));
+        solids.add(curve);
         initListeners();
         drawScene();
     }
@@ -153,6 +159,42 @@ public class Controller3D {
                     case KeyEvent.VK_H -> active = 0;
                     case KeyEvent.VK_J -> active = 1;
                     case KeyEvent.VK_K -> active = 2;
+                    case KeyEvent.VK_L -> active = 3;
+
+                    case KeyEvent.VK_1 -> {
+                        turns--;
+                        if (turns < 1) {
+                            turns = 1;
+                        }
+                        Solid newCurve = new Curve(turns, n);
+                        newCurve.setModel(curve.getModel());
+                        solids.set(solids.indexOf(curve), newCurve);
+                        curve = newCurve;
+                    }
+                    case KeyEvent.VK_2 -> {
+                        turns++;
+                        Solid newCurve = new Curve(turns, n);
+                        newCurve.setModel(curve.getModel());
+                        solids.set(solids.indexOf(curve), newCurve);
+                        curve = newCurve;
+                    }
+                    case KeyEvent.VK_3 -> {
+                        n -= 5;
+                        if (n < 5) {
+                            n = 5;
+                        }
+                        Solid newCurve = new Curve(turns, n);
+                        newCurve.setModel(curve.getModel());
+                        solids.set(solids.indexOf(curve), newCurve);
+                        curve = newCurve;
+                    }
+                    case KeyEvent.VK_4 -> {
+                        n += 5;
+                        Solid newCurve = new Curve(turns, n);
+                        newCurve.setModel(curve.getModel());
+                        solids.set(solids.indexOf(curve), newCurve);
+                        curve = newCurve;
+                    }
 
                     case KeyEvent.VK_R -> mode = "rotate";
                     case KeyEvent.VK_T -> mode = "transform";
@@ -235,7 +277,10 @@ public class Controller3D {
                     "G - cyklení přepinani aktivniho telesa",
                     "H - pyramida",
                     "j - valec",
-                    "k - koule"
+                    "k - koule",
+                    "L - spirála",
+                    "1/2 - spirála: méně/více otáček",
+                    "3/4 - spirála: přesnost"
             };
 
             for (int i = 0; i < lines.length; i++) {
@@ -255,6 +300,7 @@ public class Controller3D {
             case 'y' -> g.drawString("Osa: Y ", 500, 40);
             case 'z' -> g.drawString("Osa: Z ", 500, 40);
         }
+        g.drawString("Spirála: otáčky " + turns + ", úseček " + n, 500, 60);
         panel.repaint();
     }
 }
