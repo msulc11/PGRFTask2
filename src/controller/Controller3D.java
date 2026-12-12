@@ -1,5 +1,6 @@
 package controller;
 
+import raster.RasterBufferedImage;
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerGraphics;
 import renderer.Renderer;
@@ -7,6 +8,7 @@ import solid.*;
 import transforms.*;
 import view.Panel;
 
+import java.awt.*;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
@@ -45,6 +47,8 @@ public class Controller3D {
     //režim + osa dle které budeme rotovat nebo posouvat
     private String mode = "transform";
     private char axis = 'x';
+
+    private boolean napoveda = true;
     public Controller3D(Panel panel) {
         this.panel = panel;
 
@@ -159,6 +163,8 @@ public class Controller3D {
 
                     case KeyEvent.VK_N -> transformActive(-0.1, 0.9);
                     case KeyEvent.VK_M -> transformActive(0.1, 1.1);
+
+                    case KeyEvent.VK_F1 -> napoveda = !napoveda;
                 }
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
@@ -214,6 +220,41 @@ public class Controller3D {
             renderer.render(solid);
         }
 
+        if (napoveda) {
+            Graphics g = ((RasterBufferedImage) panel.getRaster()).getImage().getGraphics();
+            g.setColor(Color.WHITE);
+
+            String[] lines = {
+                    "F1 - nápověda zap/vyp",
+                    "WSADQE - pohyb kamery",
+                    "Shift/Ctrl - nahoru dolu kamera",
+                    "RTU - Rotace/Transformace/scale mod",
+                    "XYZ - osa dle které chceme rotovat nebo posouvat",
+                    "NM - rotování posouvání doprava doleva",
+                    "P - perspektivni nebo otrho zobrazeni",
+                    "G - cyklení přepinani aktivniho telesa",
+                    "H - pyramida",
+                    "j - valec",
+                    "k - koule"
+            };
+
+            for (int i = 0; i < lines.length; i++) {
+                g.drawString(lines[i], 10, 20 + i * 16);
+            }
+        }
+
+        Graphics g = ((RasterBufferedImage) panel.getRaster()).getImage().getGraphics();
+        g.setColor(Color.YELLOW);
+        switch (mode) {
+            case "rotate" ->  g.drawString("Režim: Rotace ", 500, 20);
+            case "transform" ->  g.drawString("Režim: Transformace ", 500, 20);
+            case "scale" ->  g.drawString("Režim: Scale", 500, 20);
+        }
+        switch (axis) {
+            case 'x' -> g.drawString("Osa: X ", 500, 40);
+            case 'y' -> g.drawString("Osa: Y ", 500, 40);
+            case 'z' -> g.drawString("Osa: Z ", 500, 40);
+        }
         panel.repaint();
     }
 }
